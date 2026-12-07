@@ -1,0 +1,57 @@
+name: EShop API Testing CI/CD (Newman)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  api-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install root Newman & reporter dependencies
+        run: npm ci
+
+      - name: Install EShop Backend SUT dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Seed SQLite database and start EShop Backend SUT
+        run: |
+          node backend/database.js
+          nohup node backend/server.js > /tmp/eshop-server.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -sf http://127.0.0.1:3000/api/products > /dev/null; then
+              echo "EShop backend ready on http://127.0.0.1:3000"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/eshop-server.log
+          exit 1
+
+      - name: Run Newman CI API Regression Suite
+        run: |
+          npx newman run postman/EShop_CI_Baseline_Passing.postman_collection.json \
+            -e postman/EShop_Local.postman_environment.json \
+            -r cli,htmlextra \
+            --reporter-htmlextra-export reports/ci_newman_report.html \
+            --reporter-htmlextra-title "EShop CI/CD Newman Report (23120312)"
+
+      - name: Upload Newman CI HTML Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newman-ci-report-${{ github.run_number }}
+          path: reports/ci_newman_report.html
