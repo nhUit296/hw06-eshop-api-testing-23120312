@@ -1,0 +1,75 @@
+{
+  "api_id": "FR-08",
+  "feature": "Checkout",
+  "stage": "3_human_extended",
+  "extended_at": "2026-12-07 10:51:00 +07:00",
+  "extended_cases": [
+    {
+      "id": "TC-FR08-039",
+      "category": "Security",
+      "title": "Cart item price tampering + checkout recalculation check (POST /api/cart price=1 -> POST /api/checkout)",
+      "method": "POST",
+      "endpoint": "/api/checkout",
+      "body": {"total_amount": 1, "shipping_address": "123 Le Loi, TP.HCM"},
+      "expected_status": 200,
+      "expected_behavior": "Backend checkout looks up authoritative product price from DB (30,000,000) rather than trusting client cart price=1 or body total_amount=1",
+      "why_ai_missed": "Characteristics of the API: Requires cross-endpoint reasoning linking POST /api/cart (which accepts raw price from client), GET /api/products/:id (source of truth), and POST /api/checkout."
+    },
+    {
+      "id": "TC-FR08-040",
+      "category": "Security",
+      "title": "Non-JSON Content-Type on checkout causes unhandled Express 500 TypeError stack trace",
+      "method": "POST",
+      "endpoint": "/api/checkout",
+      "headers": {"Content-Type": "text/plain"},
+      "raw_body": "total_amount=100",
+      "expected_status": 400,
+      "expected_behavior": "Returns 400 JSON validation error instead of 500 HTML TypeError stack trace",
+      "why_ai_missed": "Prompt Quality: Spec-driven prompts assume JSON bodies; AI did not probe middleware failure when body-parser leaves req.body undefined."
+    },
+    {
+      "id": "TC-FR08-041",
+      "category": "Security",
+      "title": "Orphaned JWT of deleted user rejected on checkout (cross-FR-19/FR-08 state test)",
+      "method": "POST",
+      "endpoint": "/api/checkout",
+      "body": {"total_amount": 6000000, "shipping_address": "123 Le Loi, TP.HCM"},
+      "expected_status": 401,
+      "expected_behavior": "Once admin deletes user account, previously minted JWT cannot place new orders (must fail 401/403, not create orphan order)",
+      "why_ai_missed": "Model Limitations: AI analyzes /api/checkout in isolation without modeling cross-feature lifecycle invalidation from Admin User Deletion (FR-19)."
+    },
+    {
+      "id": "TC-FR08-042",
+      "category": "State Transition",
+      "title": "Dual post-checkout state invariant: cart count N->0 AND my-orders count M->M+1",
+      "method": "POST",
+      "endpoint": "/api/checkout",
+      "body": {"total_amount": 6000000, "shipping_address": "123 Le Loi, TP.HCM"},
+      "expected_status": 200,
+      "expected_behavior": "Atomically clears user cart to [] AND increments user order history count by exactly 1",
+      "why_ai_missed": "Prompt Quality: AI generated isolated single-endpoint assertions instead of checking simultaneous pre/post-state invariants across /api/cart and /api/orders/my-orders."
+    },
+    {
+      "id": "TC-FR08-043",
+      "category": "Security",
+      "title": "SQLite dynamic typing attack: string SQL/text stored inside INTEGER total_amount column",
+      "method": "POST",
+      "endpoint": "/api/checkout",
+      "body": {"total_amount": "1000; DROP TABLE orders;", "shipping_address": "123 Le Loi, TP.HCM"},
+      "expected_status": 400,
+      "expected_behavior": "Strict numeric validation rejects string total_amount with 400 instead of persisting string into SQLite INTEGER column",
+      "why_ai_missed": "Model Limitations: AI assumes SQL databases enforce column types strictly, overlooking SQLite's manifest/dynamic typing allowing strings in INTEGER columns."
+    },
+    {
+      "id": "TC-FR08-044",
+      "category": "State Transition",
+      "title": "Coupon discount bypass: checkout ignores coupon eligibility/usage limits (FR-09 coupling)",
+      "method": "POST",
+      "endpoint": "/api/checkout",
+      "body": {"total_amount": 270000, "shipping_address": "123 Le Loi, TP.HCM", "coupon_code": "EXPIRED"},
+      "expected_status": 400,
+      "expected_behavior": "Checkout with cart=300,000 and expired/unvalidated discounted total=270,000 must not silently accept unverified discounted amount",
+      "why_ai_missed": "Characteristics of the API: api_specification.md separates /api/apply-coupon and /api/checkout without documenting server-side coupon state enforcement during checkout."
+    }
+  ]
+}
