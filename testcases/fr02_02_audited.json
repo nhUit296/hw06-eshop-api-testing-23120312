@@ -5,8 +5,8 @@
   "audited_at": "2026-12-07 10:42:00 +07:00",
   "summary": {
     "total_ai_generated": 38,
-    "valid": 27,
-    "incomplete": 7,
+    "valid": 28,
+    "incomplete": 6,
     "invalid": 4
   },
   "audited_cases": [
