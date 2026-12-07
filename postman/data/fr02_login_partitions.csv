@@ -1,0 +1,8 @@
+tc_id,api_group,email,password,expected_status,description
+DD-01,FR-02,test@eshop.com,Test1234!,200,Valid seeded user login
+DD-02,FR-02,admin@eshop.com,Admin123!,200,Valid seeded admin login
+DD-03,FR-02,nonexistent_dd@eshop.com,WrongPass1!,401,Unregistered email rejected
+DD-04,FR-02,dd_mismatch@eshop.com,wrongcase1234!,401,Wrong password rejected
+DD-05,FR-02,' OR '1'='1,anything,401,SQL injection tautology blocked
+DD-06,FR-02,admin@eshop.com' --,anything,401,SQL comment bypass blocked
+DD-07,FR-02,<script>alert(1)</script>@eshop.com,Test1234!,401,XSS payload email rejected cleanly

@@ -1,0 +1,1586 @@
+{
+  "info": {
+    "_postman_id": "ci112233-2312-0312-9000-cibaseline",
+    "name": "EShop CI/CD Regression Suite (23120312)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "studentId",
+      "value": "23120312",
+      "type": "string"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const sid = pm.environment.get(\"studentId\") || pm.collectionVariables.get(\"studentId\") || \"23120312\";",
+          "pm.request.headers.upsert({ key: \"X-Student-Id\", value: sid });",
+          "console.log(\"[Pre-Request] X-Student-Id: \" + pm.request.headers.get(\"X-Student-Id\") + \" | \" + pm.request.method + \" \" + pm.request.url.toString());"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "[TC-FR02-001] Valid user credentials login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"[TC-FR02-001] Valid user login returns 200, JWT token, and role=user\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.token).to.be.a(\"string\").and.not.empty;",
+              "  pm.expect(json.user.role).to.eql(\"user\");",
+              "  pm.environment.set(\"userToken\", json.token);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{userEmail}}\", \"password\": \"{{userPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "200 OK Login Success Example",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"test@eshop.com\", \"password\": \"Test1234!\"}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Login successful\",\n  \"token\": \"eyJhbGciOiJIUzI1NiJ9.mock.sig\",\n  \"user\": {\n    \"id\": 2,\n    \"name\": \"Test User\",\n    \"email\": \"test@eshop.com\",\n    \"role\": \"user\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "[TC-FR02-002] Valid admin credentials login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"[TC-FR02-002] Valid admin login returns 200, JWT token, and role=admin\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.token).to.be.a(\"string\").and.not.empty;",
+              "  pm.expect(json.user.role).to.eql(\"admin\");",
+              "  pm.environment.set(\"adminToken\", json.token);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{adminEmail}}\", \"password\": \"{{adminPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "[TC-FR02-004] Unregistered email with valid password format",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"[TC-FR02-004] Unregistered email rejected with 401\", function () {",
+              "  pm.response.to.have.status(401);",
+              "  pm.expect(pm.response.json().error).to.eql(\"Invalid email or password\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"unregistered_23120312@eshop.com\", \"password\": \"Password123!\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "[TC-FR02-023] SQL injection OR 1=1 in email (SEC-05)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"[TC-FR02-023] SQL injection OR 1=1 in email (SEC-05) rejected safely without auth bypass\", function () {",
+              "  pm.expect(pm.response.code).to.be.oneOf([400, 401]);",
+              "  pm.expect(pm.response.json().token).to.be.undefined;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"' OR '1'='1\", \"password\": \"anything\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "[TC-FR02-028] Generic error message prevents user enumeration",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"[TC-FR02-028] Non-existent user returns generic 401 Invalid email or password\", function () {",
+              "  pm.response.to.have.status(401);",
+              "  pm.expect(pm.response.json().error).to.eql(\"Invalid email or password\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"doesnotexist_23120312@eshop.com\", \"password\": \"Test1234!\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "[TC-FR02-029] JWT payload contains valid id and role claims (SEC-02/SEC-03)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"[TC-FR02-029] JWT has 3 segments and payload id/role match user\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const json = pm.response.json();",
+              "  const parts = json.token.split(\".\");",
+              "  pm.expect(parts).to.have.lengthOf(3);",
+              "  const b64 = parts[1].replace(/-/g, \"+\").replace(/_/g, \"/\");",
+              "  const payload = JSON.parse(CryptoJS.enc.Utf8.stringify(CryptoJS.enc.Base64.parse(b64)));",
+              "  pm.expect(payload.id).to.eql(json.user.id);",
+              "  pm.expect(payload.role).to.eql(\"user\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{userEmail}}\", \"password\": \"{{userPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "[TC-FR02-033] 200 OK login success matches Ajv JSON Schema",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"[TC-FR02-033] 200 OK login response matches JSON Schema\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.response.to.have.jsonSchema({",
+              "    type: \"object\", required: [\"message\", \"token\", \"user\"],",
+              "    properties: {",
+              "      message: { type: \"string\" }, token: { type: \"string\", minLength: 10 },",
+              "      user: { type: \"object\", required: [\"id\", \"name\", \"email\", \"role\"], properties: { id: { type: \"integer\" }, name: { type: \"string\" }, email: { type: \"string\" }, role: { type: \"string\", enum: [\"user\", \"admin\"] } } }",
+              "    }",
+              "  });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{userEmail}}\", \"password\": \"{{userPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "[TC-FR08-001] Valid checkout with single cart item",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const base = pm.environment.get(\"baseUrl\");",
+              "const sid = pm.environment.get(\"studentId\") || \"23120312\";",
+              "function apiCall(method, path, body, token, cb) {",
+              "  const hdrs = [{ key: \"Content-Type\", value: \"application/json\" }, { key: \"X-Student-Id\", value: sid }];",
+              "  if (token) hdrs.push({ key: \"Authorization\", value: \"Bearer \" + token });",
+              "  const req = { url: base + path, method: method, header: hdrs };",
+              "  if (body !== null && body !== undefined) req.body = { mode: \"raw\", raw: JSON.stringify(body) };",
+              "  pm.sendRequest(req, cb);",
+              "}",
+              "function withAdminToken(cb) {",
+              "  const tok = pm.environment.get(\"adminToken\");",
+              "  if (tok) return cb(tok);",
+              "  apiCall(\"POST\", \"/api/login\", { email: pm.environment.get(\"adminEmail\"), password: pm.environment.get(\"adminPassword\") }, null, (e, r) => {",
+              "    const t = (!e && r) ? (r.json().token || \"\") : \"\";",
+              "    pm.environment.set(\"adminToken\", t);",
+              "    cb(t);",
+              "  });",
+              "}",
+              "function withUserToken(cb) {",
+              "  const tok = pm.environment.get(\"userToken\");",
+              "  if (tok) return cb(tok);",
+              "  apiCall(\"POST\", \"/api/login\", { email: pm.environment.get(\"userEmail\"), password: pm.environment.get(\"userPassword\") }, null, (e, r) => {",
+              "    const t = (!e && r) ? (r.json().token || \"\") : \"\";",
+              "    pm.environment.set(\"userToken\", t);",
+              "    cb(t);",
+              "  });",
+              "}",
+              "const uniqueEmail = \"fr08_001_\" + Date.now() + \"_\" + Math.floor(Math.random()*100000) + \"@eshop.com\";",
+              "const pwd = \"Password123!\";",
+              "pm.environment.set(\"tempEmail\", uniqueEmail);",
+              "apiCall(\"POST\", \"/api/register\", { name: \"Checkout User\", email: uniqueEmail, password: pwd }, null, (err, res) => {",
+              "  if (!err && res) {",
+              "    pm.environment.set(\"tempUserId\", String(res.json().id || \"\"));",
+              "    apiCall(\"POST\", \"/api/login\", { email: uniqueEmail, password: pwd }, null, (e2, r2) => {",
+              "      if (!e2 && r2) {",
+              "        const tok = r2.json().token;",
+              "        pm.environment.set(\"tempToken\", tok);",
+              "        const items = [{\"id\": 1, \"name\": \"iPhone 15 Pro Max\", \"price\": 30000000, \"quantity\": 1}];",
+              "        function addNext(idx) {",
+              "          if (idx >= items.length) return;",
+              "          apiCall(\"POST\", \"/api/cart\", items[idx], tok, () => addNext(idx + 1));",
+              "        }",
+              "        addNext(0);",
+              "      }",
+              "    });",
+              "  }",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"[TC-FR08-001] Valid single-item checkout succeeds 200 and returns orderId\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().orderId).to.be.a(\"number\").and.above(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tempToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/checkout",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "checkout"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"total_amount\": 30000000, \"shipping_address\": \"123 Le Loi, Q1, TP.HCM\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "200 OK Checkout Success Example",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer <token>"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"total_amount\": 30000000, \"shipping_address\": \"123 Le Loi, Q1, TP.HCM\"}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Checkout successful\",\n  \"orderId\": 10\n}"
+        }
+      ]
+    },
+    {
+      "name": "[TC-FR08-002] Valid checkout with multiple cart items",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const base = pm.environment.get(\"baseUrl\");",
+              "const sid = pm.environment.get(\"studentId\") || \"23120312\";",
+              "function apiCall(method, path, body, token, cb) {",
+              "  const hdrs = [{ key: \"Content-Type\", value: \"application/json\" }, { key: \"X-Student-Id\", value: sid }];",
+              "  if (token) hdrs.push({ key: \"Authorization\", value: \"Bearer \" + token });",
+              "  const req = { url: base + path, method: method, header: hdrs };",
+              "  if (body !== null && body !== undefined) req.body = { mode: \"raw\", raw: JSON.stringify(body) };",
+              "  pm.sendRequest(req, cb);",
+              "}",
+              "function withAdminToken(cb) {",
+              "  const tok = pm.environment.get(\"adminToken\");",
+              "  if (tok) return cb(tok);",
+              "  apiCall(\"POST\", \"/api/login\", { email: pm.environment.get(\"adminEmail\"), password: pm.environment.get(\"adminPassword\") }, null, (e, r) => {",
+              "    const t = (!e && r) ? (r.json().token || \"\") : \"\";",
+              "    pm.environment.set(\"adminToken\", t);",
+              "    cb(t);",
+              "  });",
+              "}",
+              "function withUserToken(cb) {",
+              "  const tok = pm.environment.get(\"userToken\");",
+              "  if (tok) return cb(tok);",
+              "  apiCall(\"POST\", \"/api/login\", { email: pm.environment.get(\"userEmail\"), password: pm.environment.get(\"userPassword\") }, null, (e, r) => {",
+              "    const t = (!e && r) ? (r.json().token || \"\") : \"\";",
+              "    pm.environment.set(\"userToken\", t);",
+              "    cb(t);",
+              "  });",
+              "}",
+              "const uniqueEmail = \"fr08_002_\" + Date.now() + \"_\" + Math.floor(Math.random()*100000) + \"@eshop.com\";",
+              "const pwd = \"Password123!\";",
+              "pm.environment.set(\"tempEmail\", uniqueEmail);",
+              "apiCall(\"POST\", \"/api/register\", { name: \"Checkout User\", email: uniqueEmail, password: pwd }, null, (err, res) => {",
+              "  if (!err && res) {",
+              "    pm.environment.set(\"tempUserId\", String(res.json().id || \"\"));",
+              "    apiCall(\"POST\", \"/api/login\", { email: uniqueEmail, password: pwd }, null, (e2, r2) => {",
+              "      if (!e2 && r2) {",
+              "        const tok = r2.json().token;",
+              "        pm.environment.set(\"tempToken\", tok);",
+              "        const items = [{\"id\": 1, \"name\": \"iPhone 15 Pro Max\", \"price\": 30000000, \"quantity\": 1}, {\"id\": 4, \"name\": \"Tai nghe AirPods Pro 2\", \"price\": 6000000, \"quantity\": 1}];",
+              "        function addNext(idx) {",
+              "          if (idx >= items.length) return;",
+              "          apiCall(\"POST\", \"/api/cart\", items[idx], tok, () => addNext(idx + 1));",
+              "        }",
+              "        addNext(0);",
+              "      }",
+              "    });",
+              "  }",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 200) {",
+              "  pm.test(\"[TC-FR08-002] Multi-item checkout succeeds 200 with order total 36,000,000\", function () { pm.response.to.have.status(200); });",
+              "} else {",
+              "  const oid = pm.response.json().orderId;",
+              "  pm.sendRequest({ url: pm.environment.get(\"baseUrl\") + \"/api/orders/\" + oid, method: \"GET\", header: [{ key: \"X-Student-Id\", value: \"23120312\" }] }, (e, r) => {",
+              "    pm.test(\"[TC-FR08-002] Multi-item checkout succeeds 200 with order total 36,000,000\", function () {",
+              "      pm.expect(e).to.be.null;",
+              "      const o = r.json();",
+              "      pm.expect(o.total_amount).to.eql(36000000);",
+              "    });",
+              "  });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tempToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/checkout",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "checkout"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"total_amount\": 36000000, \"shipping_address\": \"456 Nguyen Trai, Q5, TP.HCM\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "[TC-FR08-017] Created order initializes in pending state (FR-10)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const base = pm.environment.get(\"baseUrl\");",
+              "const sid = pm.environment.get(\"studentId\") || \"23120312\";",
+              "function apiCall(method, path, body, token, cb) {",
+              "  const hdrs = [{ key: \"Content-Type\", value: \"application/json\" }, { key: \"X-Student-Id\", value: sid }];",
+              "  if (token) hdrs.push({ key: \"Authorization\", value: \"Bearer \" + token });",
+              "  const req = { url: base + path, method: method, header: hdrs };",
+              "  if (body !== null && body !== undefined) req.body = { mode: \"raw\", raw: JSON.stringify(body) };",
+              "  pm.sendRequest(req, cb);",
+              "}",
+              "function withAdminToken(cb) {",
+              "  const tok = pm.environment.get(\"adminToken\");",
+              "  if (tok) return cb(tok);",
+              "  apiCall(\"POST\", \"/api/login\", { email: pm.environment.get(\"adminEmail\"), password: pm.environment.get(\"adminPassword\") }, null, (e, r) => {",
+              "    const t = (!e && r) ? (r.json().token || \"\") : \"\";",
+              "    pm.environment.set(\"adminToken\", t);",
+              "    cb(t);",
+              "  });",
+              "}",
+              "function withUserToken(cb) {",
+              "  const tok = pm.environment.get(\"userToken\");",
+              "  if (tok) return cb(tok);",
+              "  apiCall(\"POST\", \"/api/login\", { email: pm.environment.get(\"userEmail\"), password: pm.environment.get(\"userPassword\") }, null, (e, r) => {",
+              "    const t = (!e && r) ? (r.json().token || \"\") : \"\";",
+              "    pm.environment.set(\"userToken\", t);",
+              "    cb(t);",
+              "  });",
+              "}",
+              "const uniqueEmail = \"fr08_017_\" + Date.now() + \"_\" + Math.floor(Math.random()*100000) + \"@eshop.com\";",
+              "const pwd = \"Password123!\";",
+              "pm.environment.set(\"tempEmail\", uniqueEmail);",
+              "apiCall(\"POST\", \"/api/register\", { name: \"Checkout User\", email: uniqueEmail, password: pwd }, null, (err, res) => {",
+              "  if (!err && res) {",
+              "    pm.environment.set(\"tempUserId\", String(res.json().id || \"\"));",
+              "    apiCall(\"POST\", \"/api/login\", { email: uniqueEmail, password: pwd }, null, (e2, r2) => {",
+              "      if (!e2 && r2) {",
+              "        const tok = r2.json().token;",
+              "        pm.environment.set(\"tempToken\", tok);",
+              "        const items = [{\"id\": 1, \"name\": \"iPhone 15 Pro Max\", \"price\": 30000000, \"quantity\": 1}];",
+              "        function addNext(idx) {",
+              "          if (idx >= items.length) return;",
+              "          apiCall(\"POST\", \"/api/cart\", items[idx], tok, () => addNext(idx + 1));",
+              "        }",
+              "        addNext(0);",
+              "      }",
+              "    });",
+              "  }",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 200) {",
+              "  pm.test(\"[TC-FR08-017] Created order starts in status=pending\", function () { pm.response.to.have.status(200); });",
+              "} else {",
+              "  const oid = pm.response.json().orderId;",
+              "  pm.sendRequest({ url: pm.environment.get(\"baseUrl\") + \"/api/orders/\" + oid, method: \"GET\", header: [{ key: \"X-Student-Id\", value: \"23120312\" }] }, (e, r) => {",
+              "    pm.test(\"[TC-FR08-017] Created order starts in status=pending\", function () {",
+              "      pm.expect(e).to.be.null;",
+              "      const o = r.json();",
+              "      pm.expect(o.status).to.eql(\"pending\");",
+              "    });",
+              "  });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tempToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/checkout",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "checkout"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"total_amount\": 30000000, \"shipping_address\": \"123 Le Loi, TP.HCM\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "[TC-FR08-019] Created order appears in GET /api/orders/my-orders",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const base = pm.environment.get(\"baseUrl\");",
+              "const sid = pm.environment.get(\"studentId\") || \"23120312\";",
+              "function apiCall(method, path, body, token, cb) {",
+              "  const hdrs = [{ key: \"Content-Type\", value: \"application/json\" }, { key: \"X-Student-Id\", value: sid }];",
+              "  if (token) hdrs.push({ key: \"Authorization\", value: \"Bearer \" + token });",
+              "  const req = { url: base + path, method: method, header: hdrs };",
+              "  if (body !== null && body !== undefined) req.body = { mode: \"raw\", raw: JSON.stringify(body) };",
+              "  pm.sendRequest(req, cb);",
+              "}",
+              "function withAdminToken(cb) {",
+              "  const tok = pm.environment.get(\"adminToken\");",
+              "  if (tok) return cb(tok);",
+              "  apiCall(\"POST\", \"/api/login\", { email: pm.environment.get(\"adminEmail\"), password: pm.environment.get(\"adminPassword\") }, null, (e, r) => {",
+              "    const t = (!e && r) ? (r.json().token || \"\") : \"\";",
+              "    pm.environment.set(\"adminToken\", t);",
+              "    cb(t);",
+              "  });",
+              "}",
+              "function withUserToken(cb) {",
+              "  const tok = pm.environment.get(\"userToken\");",
+              "  if (tok) return cb(tok);",
+              "  apiCall(\"POST\", \"/api/login\", { email: pm.environment.get(\"userEmail\"), password: pm.environment.get(\"userPassword\") }, null, (e, r) => {",
+              "    const t = (!e && r) ? (r.json().token || \"\") : \"\";",
+              "    pm.environment.set(\"userToken\", t);",
+              "    cb(t);",
+              "  });",
+              "}",
+              "const uniqueEmail = \"fr08_019_\" + Date.now() + \"_\" + Math.floor(Math.random()*100000) + \"@eshop.com\";",
+              "const pwd = \"Password123!\";",
+              "pm.environment.set(\"tempEmail\", uniqueEmail);",
+              "apiCall(\"POST\", \"/api/register\", { name: \"Checkout User\", email: uniqueEmail, password: pwd }, null, (err, res) => {",
+              "  if (!err && res) {",
+              "    pm.environment.set(\"tempUserId\", String(res.json().id || \"\"));",
+              "    apiCall(\"POST\", \"/api/login\", { email: uniqueEmail, password: pwd }, null, (e2, r2) => {",
+              "      if (!e2 && r2) {",
+              "        const tok = r2.json().token;",
+              "        pm.environment.set(\"tempToken\", tok);",
+              "        const items = [{\"id\": 4, \"name\": \"Tai nghe AirPods Pro 2\", \"price\": 6000000, \"quantity\": 1}];",
+              "        function addNext(idx) {",
+              "          if (idx >= items.length) return;",
+              "          apiCall(\"POST\", \"/api/cart\", items[idx], tok, () => addNext(idx + 1));",
+              "        }",
+              "        addNext(0);",
+              "      }",
+              "    });",
+              "  }",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 200) {",
+              "  pm.test(\"[TC-FR08-019] New orderId appears in GET /api/orders/my-orders\", () => pm.response.to.have.status(200));",
+              "} else {",
+              "  const oid = pm.response.json().orderId;",
+              "  pm.sendRequest({ url: pm.environment.get(\"baseUrl\") + \"/api/orders/my-orders\", method: \"GET\", header: [{ key: \"Authorization\", value: \"Bearer \" + pm.environment.get(\"tempToken\") }, { key: \"X-Student-Id\", value: \"23120312\" }] }, (e, r) => {",
+              "    pm.test(\"[TC-FR08-019] New orderId appears in GET /api/orders/my-orders\", () => pm.expect(r.json().some(o => o.id === oid)).to.be.true);",
+              "  });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tempToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/checkout",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "checkout"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"total_amount\": 6000000, \"shipping_address\": \"123 Le Loi, TP.HCM\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "[TC-FR08-023] Checkout without Authorization header rejected (SEC-02)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"[TC-FR08-023] Unauthenticated checkout returns 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/checkout",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "checkout"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"total_amount\": 30000000, \"shipping_address\": \"123 Le Loi, TP.HCM\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "[TC-FR08-024] Checkout with invalid JWT token rejected (SEC-02)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"[TC-FR08-024] Invalid JWT on checkout returns 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer invalid.jwt.signature",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/checkout",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "checkout"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"total_amount\": 30000000, \"shipping_address\": \"123 Le Loi, TP.HCM\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "[TC-FR08-033] 200 OK checkout response matches JSON Schema",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const base = pm.environment.get(\"baseUrl\");",
+              "const sid = pm.environment.get(\"studentId\") || \"23120312\";",
+              "function apiCall(method, path, body, token, cb) {",
+              "  const hdrs = [{ key: \"Content-Type\", value: \"application/json\" }, { key: \"X-Student-Id\", value: sid }];",
+              "  if (token) hdrs.push({ key: \"Authorization\", value: \"Bearer \" + token });",
+              "  const req = { url: base + path, method: method, header: hdrs };",
+              "  if (body !== null && body !== undefined) req.body = { mode: \"raw\", raw: JSON.stringify(body) };",
+              "  pm.sendRequest(req, cb);",
+              "}",
+              "function withAdminToken(cb) {",
+              "  const tok = pm.environment.get(\"adminToken\");",
+              "  if (tok) return cb(tok);",
+              "  apiCall(\"POST\", \"/api/login\", { email: pm.environment.get(\"adminEmail\"), password: pm.environment.get(\"adminPassword\") }, null, (e, r) => {",
+              "    const t = (!e && r) ? (r.json().token || \"\") : \"\";",
+              "    pm.environment.set(\"adminToken\", t);",
+              "    cb(t);",
+              "  });",
+              "}",
+              "function withUserToken(cb) {",
+              "  const tok = pm.environment.get(\"userToken\");",
+              "  if (tok) return cb(tok);",
+              "  apiCall(\"POST\", \"/api/login\", { email: pm.environment.get(\"userEmail\"), password: pm.environment.get(\"userPassword\") }, null, (e, r) => {",
+              "    const t = (!e && r) ? (r.json().token || \"\") : \"\";",
+              "    pm.environment.set(\"userToken\", t);",
+              "    cb(t);",
+              "  });",
+              "}",
+              "const uniqueEmail = \"fr08_033_\" + Date.now() + \"_\" + Math.floor(Math.random()*100000) + \"@eshop.com\";",
+              "const pwd = \"Password123!\";",
+              "pm.environment.set(\"tempEmail\", uniqueEmail);",
+              "apiCall(\"POST\", \"/api/register\", { name: \"Checkout User\", email: uniqueEmail, password: pwd }, null, (err, res) => {",
+              "  if (!err && res) {",
+              "    pm.environment.set(\"tempUserId\", String(res.json().id || \"\"));",
+              "    apiCall(\"POST\", \"/api/login\", { email: uniqueEmail, password: pwd }, null, (e2, r2) => {",
+              "      if (!e2 && r2) {",
+              "        const tok = r2.json().token;",
+              "        pm.environment.set(\"tempToken\", tok);",
+              "        const items = [{\"id\": 4, \"name\": \"Tai nghe AirPods Pro 2\", \"price\": 6000000, \"quantity\": 1}];",
+              "        function addNext(idx) {",
+              "          if (idx >= items.length) return;",
+              "          apiCall(\"POST\", \"/api/cart\", items[idx], tok, () => addNext(idx + 1));",
+              "        }",
+              "        addNext(0);",
+              "      }",
+              "    });",
+              "  }",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"[TC-FR08-033] Checkout 200 OK response matches { message, orderId } schema\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.response.to.have.jsonSchema({ type: \"object\", required: [\"message\", \"orderId\"], properties: { message: { type: \"string\" }, orderId: { type: \"integer\", minimum: 1 } } });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tempToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/checkout",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "checkout"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"total_amount\": 6000000, \"shipping_address\": \"123 Le Loi, TP.HCM\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "[TC-FR19-001] Admin retrieves full user list",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const base = pm.environment.get(\"baseUrl\");",
+              "const sid = pm.environment.get(\"studentId\") || \"23120312\";",
+              "function apiCall(method, path, body, token, cb) {",
+              "  const hdrs = [{ key: \"Content-Type\", value: \"application/json\" }, { key: \"X-Student-Id\", value: sid }];",
+              "  if (token) hdrs.push({ key: \"Authorization\", value: \"Bearer \" + token });",
+              "  const req = { url: base + path, method: method, header: hdrs };",
+              "  if (body !== null && body !== undefined) req.body = { mode: \"raw\", raw: JSON.stringify(body) };",
+              "  pm.sendRequest(req, cb);",
+              "}",
+              "function withAdminToken(cb) {",
+              "  const tok = pm.environment.get(\"adminToken\");",
+              "  if (tok) return cb(tok);",
+              "  apiCall(\"POST\", \"/api/login\", { email: pm.environment.get(\"adminEmail\"), password: pm.environment.get(\"adminPassword\") }, null, (e, r) => {",
+              "    const t = (!e && r) ? (r.json().token || \"\") : \"\";",
+              "    pm.environment.set(\"adminToken\", t);",
+              "    cb(t);",
+              "  });",
+              "}",
+              "function withUserToken(cb) {",
+              "  const tok = pm.environment.get(\"userToken\");",
+              "  if (tok) return cb(tok);",
+              "  apiCall(\"POST\", \"/api/login\", { email: pm.environment.get(\"userEmail\"), password: pm.environment.get(\"userPassword\") }, null, (e, r) => {",
+              "    const t = (!e && r) ? (r.json().token || \"\") : \"\";",
+              "    pm.environment.set(\"userToken\", t);",
+              "    cb(t);",
+              "  });",
+              "}",
+              "withAdminToken(() => {});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"[TC-FR19-001] Admin GET /api/admin/users returns 200 non-empty array with seeded users\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const arr = pm.response.json();",
+              "  pm.expect(arr).to.be.an(\"array\").and.not.empty;",
+              "  pm.expect(arr.some(u => u.email === \"admin@eshop.com\")).to.be.true;",
+              "  pm.expect(arr.some(u => u.email === \"test@eshop.com\")).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/users",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "admin",
+            "users"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "200 OK Admin Get Users Example",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer <adminToken>"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "[\n  {\n    \"id\": 1,\n    \"name\": \"Admin User\",\n    \"email\": \"admin@eshop.com\",\n    \"role\": \"admin\",\n    \"phone\": null,\n    \"shipping_address\": null\n  }\n]"
+        }
+      ]
+    },
+    {
+      "name": "[TC-FR19-002] Admin deletes valid existing user by numeric ID",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const base = pm.environment.get(\"baseUrl\");",
+              "const sid = pm.environment.get(\"studentId\") || \"23120312\";",
+              "function apiCall(method, path, body, token, cb) {",
+              "  const hdrs = [{ key: \"Content-Type\", value: \"application/json\" }, { key: \"X-Student-Id\", value: sid }];",
+              "  if (token) hdrs.push({ key: \"Authorization\", value: \"Bearer \" + token });",
+              "  const req = { url: base + path, method: method, header: hdrs };",
+              "  if (body !== null && body !== undefined) req.body = { mode: \"raw\", raw: JSON.stringify(body) };",
+              "  pm.sendRequest(req, cb);",
+              "}",
+              "function withAdminToken(cb) {",
+              "  const tok = pm.environment.get(\"adminToken\");",
+              "  if (tok) return cb(tok);",
+              "  apiCall(\"POST\", \"/api/login\", { email: pm.environment.get(\"adminEmail\"), password: pm.environment.get(\"adminPassword\") }, null, (e, r) => {",
+              "    const t = (!e && r) ? (r.json().token || \"\") : \"\";",
+              "    pm.environment.set(\"adminToken\", t);",
+              "    cb(t);",
+              "  });",
+              "}",
+              "function withUserToken(cb) {",
+              "  const tok = pm.environment.get(\"userToken\");",
+              "  if (tok) return cb(tok);",
+              "  apiCall(\"POST\", \"/api/login\", { email: pm.environment.get(\"userEmail\"), password: pm.environment.get(\"userPassword\") }, null, (e, r) => {",
+              "    const t = (!e && r) ? (r.json().token || \"\") : \"\";",
+              "    pm.environment.set(\"userToken\", t);",
+              "    cb(t);",
+              "  });",
+              "}",
+              "withAdminToken(() => {",
+              "  const uniqueEmail = \"fr19_002_\" + Date.now() + \"_\" + Math.floor(Math.random()*100000) + \"@eshop.com\";",
+              "  const pwd = \"Password123!\";",
+              "  pm.environment.set(\"tempEmail\", uniqueEmail);",
+              "  apiCall(\"POST\", \"/api/register\", { name: \"Temp User\", email: uniqueEmail, password: pwd }, null, (err, res) => {",
+              "    if (!err && res) {",
+              "      pm.environment.set(\"tempUserId\", String(res.json().id || \"\"));",
+              "      apiCall(\"POST\", \"/api/login\", { email: uniqueEmail, password: pwd }, null, (err2, res2) => {",
+              "        if (!err2 && res2) {",
+              "          const ldata = res2.json();",
+              "          pm.environment.set(\"tempToken\", ldata.token || \"\");",
+              "        }",
+              "      });",
+              "    }",
+              "  });",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"[TC-FR19-002] Admin deletes existing user cleanly with 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().message).to.eql(\"User deleted\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/users/{{tempUserId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "admin",
+            "users",
+            "{{tempUserId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "[TC-FR19-013] Deleted user removed from GET /api/admin/users listing",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const base = pm.environment.get(\"baseUrl\");",
+              "const sid = pm.environment.get(\"studentId\") || \"23120312\";",
+              "function apiCall(method, path, body, token, cb) {",
+              "  const hdrs = [{ key: \"Content-Type\", value: \"application/json\" }, { key: \"X-Student-Id\", value: sid }];",
+              "  if (token) hdrs.push({ key: \"Authorization\", value: \"Bearer \" + token });",
+              "  const req = { url: base + path, method: method, header: hdrs };",
+              "  if (body !== null && body !== undefined) req.body = { mode: \"raw\", raw: JSON.stringify(body) };",
+              "  pm.sendRequest(req, cb);",
+              "}",
+              "function withAdminToken(cb) {",
+              "  const tok = pm.environment.get(\"adminToken\");",
+              "  if (tok) return cb(tok);",
+              "  apiCall(\"POST\", \"/api/login\", { email: pm.environment.get(\"adminEmail\"), password: pm.environment.get(\"adminPassword\") }, null, (e, r) => {",
+              "    const t = (!e && r) ? (r.json().token || \"\") : \"\";",
+              "    pm.environment.set(\"adminToken\", t);",
+              "    cb(t);",
+              "  });",
+              "}",
+              "function withUserToken(cb) {",
+              "  const tok = pm.environment.get(\"userToken\");",
+              "  if (tok) return cb(tok);",
+              "  apiCall(\"POST\", \"/api/login\", { email: pm.environment.get(\"userEmail\"), password: pm.environment.get(\"userPassword\") }, null, (e, r) => {",
+              "    const t = (!e && r) ? (r.json().token || \"\") : \"\";",
+              "    pm.environment.set(\"userToken\", t);",
+              "    cb(t);",
+              "  });",
+              "}",
+              "withAdminToken((adminTok) => {",
+              "  const e13 = \"fr19_013_\" + Date.now() + \"@eshop.com\";",
+              "  apiCall(\"POST\", \"/api/register\", { name: \"Del Check\", email: e13, password: \"Password123!\" }, null, (e, r) => {",
+              "    const uid = r.json().id;",
+              "    pm.environment.set(\"tempUserId\", String(uid));",
+              "    apiCall(\"DELETE\", \"/api/admin/users/\" + uid, null, adminTok, () => {});",
+              "  });",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"[TC-FR19-013] Deleted user no longer appears in GET /api/admin/users\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const uid = Number(pm.environment.get(\"tempUserId\"));",
+              "  pm.expect(pm.response.json().some(u => u.id === uid)).to.be.false;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/users",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "admin",
+            "users"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "[TC-FR19-014] Deleted user can no longer authenticate via POST /api/login",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const base = pm.environment.get(\"baseUrl\");",
+              "const sid = pm.environment.get(\"studentId\") || \"23120312\";",
+              "function apiCall(method, path, body, token, cb) {",
+              "  const hdrs = [{ key: \"Content-Type\", value: \"application/json\" }, { key: \"X-Student-Id\", value: sid }];",
+              "  if (token) hdrs.push({ key: \"Authorization\", value: \"Bearer \" + token });",
+              "  const req = { url: base + path, method: method, header: hdrs };",
+              "  if (body !== null && body !== undefined) req.body = { mode: \"raw\", raw: JSON.stringify(body) };",
+              "  pm.sendRequest(req, cb);",
+              "}",
+              "function withAdminToken(cb) {",
+              "  const tok = pm.environment.get(\"adminToken\");",
+              "  if (tok) return cb(tok);",
+              "  apiCall(\"POST\", \"/api/login\", { email: pm.environment.get(\"adminEmail\"), password: pm.environment.get(\"adminPassword\") }, null, (e, r) => {",
+              "    const t = (!e && r) ? (r.json().token || \"\") : \"\";",
+              "    pm.environment.set(\"adminToken\", t);",
+              "    cb(t);",
+              "  });",
+              "}",
+              "function withUserToken(cb) {",
+              "  const tok = pm.environment.get(\"userToken\");",
+              "  if (tok) return cb(tok);",
+              "  apiCall(\"POST\", \"/api/login\", { email: pm.environment.get(\"userEmail\"), password: pm.environment.get(\"userPassword\") }, null, (e, r) => {",
+              "    const t = (!e && r) ? (r.json().token || \"\") : \"\";",
+              "    pm.environment.set(\"userToken\", t);",
+              "    cb(t);",
+              "  });",
+              "}",
+              "withAdminToken((adminTok) => {",
+              "  const e14 = \"fr19_014_\" + Date.now() + \"@eshop.com\";",
+              "  pm.environment.set(\"tempEmail\", e14);",
+              "  apiCall(\"POST\", \"/api/register\", { name: \"Del Login\", email: e14, password: \"Password123!\" }, null, (e, r) => {",
+              "    apiCall(\"DELETE\", \"/api/admin/users/\" + r.json().id, null, adminTok, () => {});",
+              "  });",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"[TC-FR19-014] Deleted user login fails with 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{tempEmail}}\", \"password\": \"Password123!\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "[TC-FR19-021] GET /api/admin/users without token rejected (SEC-02)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"[TC-FR19-021] Unauthenticated GET /api/admin/users returns 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/users",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "admin",
+            "users"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "[TC-FR19-027] GET /api/admin/users never exposes password field (FR-19/SEC-01)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const base = pm.environment.get(\"baseUrl\");",
+              "const sid = pm.environment.get(\"studentId\") || \"23120312\";",
+              "function apiCall(method, path, body, token, cb) {",
+              "  const hdrs = [{ key: \"Content-Type\", value: \"application/json\" }, { key: \"X-Student-Id\", value: sid }];",
+              "  if (token) hdrs.push({ key: \"Authorization\", value: \"Bearer \" + token });",
+              "  const req = { url: base + path, method: method, header: hdrs };",
+              "  if (body !== null && body !== undefined) req.body = { mode: \"raw\", raw: JSON.stringify(body) };",
+              "  pm.sendRequest(req, cb);",
+              "}",
+              "function withAdminToken(cb) {",
+              "  const tok = pm.environment.get(\"adminToken\");",
+              "  if (tok) return cb(tok);",
+              "  apiCall(\"POST\", \"/api/login\", { email: pm.environment.get(\"adminEmail\"), password: pm.environment.get(\"adminPassword\") }, null, (e, r) => {",
+              "    const t = (!e && r) ? (r.json().token || \"\") : \"\";",
+              "    pm.environment.set(\"adminToken\", t);",
+              "    cb(t);",
+              "  });",
+              "}",
+              "function withUserToken(cb) {",
+              "  const tok = pm.environment.get(\"userToken\");",
+              "  if (tok) return cb(tok);",
+              "  apiCall(\"POST\", \"/api/login\", { email: pm.environment.get(\"userEmail\"), password: pm.environment.get(\"userPassword\") }, null, (e, r) => {",
+              "    const t = (!e && r) ? (r.json().token || \"\") : \"\";",
+              "    pm.environment.set(\"userToken\", t);",
+              "    cb(t);",
+              "  });",
+              "}",
+              "withAdminToken(() => {});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"[TC-FR19-027] No user object contains password field\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.response.json().forEach(u => pm.expect(u).to.not.have.property(\"password\"));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/users",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "admin",
+            "users"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "[TC-FR19-034] DELETE /api/admin/users/:id 200 OK matches Message Schema",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const base = pm.environment.get(\"baseUrl\");",
+              "const sid = pm.environment.get(\"studentId\") || \"23120312\";",
+              "function apiCall(method, path, body, token, cb) {",
+              "  const hdrs = [{ key: \"Content-Type\", value: \"application/json\" }, { key: \"X-Student-Id\", value: sid }];",
+              "  if (token) hdrs.push({ key: \"Authorization\", value: \"Bearer \" + token });",
+              "  const req = { url: base + path, method: method, header: hdrs };",
+              "  if (body !== null && body !== undefined) req.body = { mode: \"raw\", raw: JSON.stringify(body) };",
+              "  pm.sendRequest(req, cb);",
+              "}",
+              "function withAdminToken(cb) {",
+              "  const tok = pm.environment.get(\"adminToken\");",
+              "  if (tok) return cb(tok);",
+              "  apiCall(\"POST\", \"/api/login\", { email: pm.environment.get(\"adminEmail\"), password: pm.environment.get(\"adminPassword\") }, null, (e, r) => {",
+              "    const t = (!e && r) ? (r.json().token || \"\") : \"\";",
+              "    pm.environment.set(\"adminToken\", t);",
+              "    cb(t);",
+              "  });",
+              "}",
+              "function withUserToken(cb) {",
+              "  const tok = pm.environment.get(\"userToken\");",
+              "  if (tok) return cb(tok);",
+              "  apiCall(\"POST\", \"/api/login\", { email: pm.environment.get(\"userEmail\"), password: pm.environment.get(\"userPassword\") }, null, (e, r) => {",
+              "    const t = (!e && r) ? (r.json().token || \"\") : \"\";",
+              "    pm.environment.set(\"userToken\", t);",
+              "    cb(t);",
+              "  });",
+              "}",
+              "withAdminToken(() => {",
+              "  const uniqueEmail = \"fr19_034_\" + Date.now() + \"_\" + Math.floor(Math.random()*100000) + \"@eshop.com\";",
+              "  const pwd = \"Password123!\";",
+              "  pm.environment.set(\"tempEmail\", uniqueEmail);",
+              "  apiCall(\"POST\", \"/api/register\", { name: \"Temp User\", email: uniqueEmail, password: pwd }, null, (err, res) => {",
+              "    if (!err && res) {",
+              "      pm.environment.set(\"tempUserId\", String(res.json().id || \"\"));",
+              "      apiCall(\"POST\", \"/api/login\", { email: uniqueEmail, password: pwd }, null, (err2, res2) => {",
+              "        if (!err2 && res2) {",
+              "          const ldata = res2.json();",
+              "          pm.environment.set(\"tempToken\", ldata.token || \"\");",
+              "        }",
+              "      });",
+              "    }",
+              "  });",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"[TC-FR19-034] DELETE 200 OK matches { message: string } schema\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.response.to.have.jsonSchema({ type: \"object\", required: [\"message\"], properties: { message: { type: \"string\" } } });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/users/{{tempUserId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "admin",
+            "users",
+            "{{tempUserId}}"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
