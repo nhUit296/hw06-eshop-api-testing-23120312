@@ -1,0 +1,74 @@
+{
+  "api_id": "FR-19",
+  "feature": "User Management (Admin)",
+  "stage": "3_human_extended",
+  "extended_at": "2026-12-07 10:57:00 +07:00",
+  "extended_cases": [
+    {
+      "id": "TC-FR19-039",
+      "category": "Security",
+      "title": "Orphaned JWT of deleted user remains active across authenticated endpoints",
+      "method": "GET",
+      "endpoint": "/api/users/me",
+      "body": null,
+      "expected_status": 401,
+      "expected_behavior": "After Admin executes DELETE /api/admin/users/:id, the deleted user's existing JWT must be rejected (401/403) instead of continuing to authenticate requests",
+      "why_ai_missed": "Model Limitations: AI checks only POST /api/login failure after user deletion, missing stateless JWT revocation/existence-check flaws on already-issued tokens."
+    },
+    {
+      "id": "TC-FR19-040",
+      "category": "Security",
+      "title": "Chained privilege escalation (PUT /api/users/me role=admin -> login -> GET /api/admin/users)",
+      "method": "GET",
+      "endpoint": "/api/admin/users",
+      "body": null,
+      "expected_status": 403,
+      "expected_behavior": "Normal user attempting to set role='admin' via PUT /api/users/me (SEC-06) must remain role='user' and be denied access (403) to /api/admin/users",
+      "why_ai_missed": "Characteristics of the API: Multi-endpoint attack chain spanning FR-04 (profile update), FR-02 (re-authentication), and FR-19 (admin listing) cannot be discovered by single-endpoint prompt generation."
+    },
+    {
+      "id": "TC-FR19-041",
+      "category": "Security",
+      "title": "Non-admin user blocked from deleting primary seeded Admin (id=1)",
+      "method": "DELETE",
+      "endpoint": "/api/admin/users/1",
+      "body": null,
+      "expected_status": 403,
+      "expected_behavior": "Regular user receives 403 Forbidden when targeting primary admin id=1; admin@eshop.com remains able to log in",
+      "why_ai_missed": "Prompt Quality: AI tested deleting generic non-admin target IDs, overlooking high-impact horizontal/vertical takeover where a normal user deletes the sole system administrator."
+    },
+    {
+      "id": "TC-FR19-042",
+      "category": "Schema Validation",
+      "title": "Admin Users list includes UI-required 'phone' field while omitting internal lockout columns",
+      "method": "GET",
+      "endpoint": "/api/admin/users",
+      "body": null,
+      "expected_status": 200,
+      "expected_behavior": "Every user object includes 'phone' (matching Admin UI column 'Số ĐT') after user profile update",
+      "why_ai_missed": "Characteristics of the API: api_specification.md §6.1 omits the exact response field list; verifying contract parity required cross-checking frontend-admin/src/App.jsx."
+    },
+    {
+      "id": "TC-FR19-043",
+      "category": "State Transition",
+      "title": "Referential integrity check on /api/admin/orders after user with orders is deleted",
+      "method": "GET",
+      "endpoint": "/api/admin/orders",
+      "body": null,
+      "expected_status": 200,
+      "expected_behavior": "Admin orders view must handle deleted user's orders consistently (preserve snapshot or prevent deletion with 409) rather than leaving dangling null user_name",
+      "why_ai_missed": "Model Limitations: Cross-table foreign-key impact between users and orders is not explicitly described in api_specification.md §6.1."
+    },
+    {
+      "id": "TC-FR19-044",
+      "category": "Security",
+      "title": "HTTP method/verb tampering on /api/admin/users (POST /api/admin/users)",
+      "method": "POST",
+      "endpoint": "/api/admin/users",
+      "body": {"name": "Rogue Admin", "email": "rogue@eshop.com", "role": "admin"},
+      "expected_status": 404,
+      "expected_behavior": "Unsupported POST method returns clean JSON 404/405 error rather than Express HTML 404 page or unintended admin creation",
+      "why_ai_missed": "Prompt Quality: Spec-guided prompts only exercise documented HTTP verbs (GET/DELETE), omitting negative HTTP verb tampering checks."
+    }
+  ]
+}
