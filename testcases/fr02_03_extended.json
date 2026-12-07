@@ -1,0 +1,75 @@
+{
+  "api_id": "FR-02",
+  "feature": "Login and Account Lockout",
+  "stage": "3_human_extended",
+  "extended_at": "2026-12-07 10:44:00 +07:00",
+  "extended_cases": [
+    {
+      "id": "TC-FR02-039",
+      "category": "Security",
+      "title": "Non-JSON Content-Type (text/plain) triggers unhandled 500 stack trace instead of 400",
+      "method": "POST",
+      "endpoint": "/api/login",
+      "headers": {"Content-Type": "text/plain"},
+      "raw_body": "invalid-raw-body",
+      "expected_status": 400,
+      "expected_behavior": "Returns structured 400 JSON error; never crashes with Express 500 HTML TypeError stack trace",
+      "why_ai_missed": "Prompt Quality & Model Limitations: AI assumed callers always send valid application/json headers because api_specification.md only shows JSON body examples, missing Express body-parser undefined req.body destructuring."
+    },
+    {
+      "id": "TC-FR02-040",
+      "category": "Security",
+      "title": "JSON type confusion (object/array for email and password) handled without 500 or bypass",
+      "method": "POST",
+      "endpoint": "/api/login",
+      "body": {"email": ["admin@eshop.com"], "password": {"$ne": ""}},
+      "expected_status": 400,
+      "expected_behavior": "Validates string types before DB query and returns 400 Bad Request (not 500 or auth bypass)",
+      "why_ai_missed": "Model Limitations: LLM training patterns associate object operators with MongoDB/NoSQL injections and rarely generate JSON type-confusion payloads when the spec describes a SQLite backend."
+    },
+    {
+      "id": "TC-FR02-041",
+      "category": "State Transition",
+      "title": "Exact +1 counter increment invariant verified via cross-endpoint delta (attempts_after - attempts_before === 1)",
+      "method": "POST",
+      "endpoint": "/api/login",
+      "body": {"email": "<fresh_user>", "password": "WrongOnce!"},
+      "expected_status": 401,
+      "expected_behavior": "login_attempts increases by exact +1 per failed login (catches +2 increment bug immediately on 1st failure)",
+      "why_ai_missed": "Characteristics of the API: AI tested POST /api/login in isolation without correlating internal DB state exposed via GET /api/admin/users."
+    },
+    {
+      "id": "TC-FR02-042",
+      "category": "Security",
+      "title": "Lockout response must not leak account existence or internal lock timing details",
+      "method": "POST",
+      "endpoint": "/api/login",
+      "body": {"email": "<locked_user>", "password": "Wrong!"},
+      "expected_status": 403,
+      "expected_behavior": "Lockout message complies with FR-02 without exposing remaining seconds, attempt counter, or stack traces",
+      "why_ai_missed": "Prompt Quality: Nuanced privacy requirement ('không để lộ chi tiết nguyên nhân' in SRS FR-02) was under-specified in the single security prompt."
+    },
+    {
+      "id": "TC-FR02-043",
+      "category": "State Transition",
+      "title": "Successful login reliably resets prior failed login_attempts to 0 before subsequent checks",
+      "method": "POST",
+      "endpoint": "/api/login",
+      "body": {"email": "<user_with_1_failure>", "password": "<valid_password>"},
+      "expected_status": 200,
+      "expected_behavior": "After 1 failed login followed by valid login, GET /api/admin/users shows login_attempts === 0 and locked_until === null",
+      "why_ai_missed": "Characteristics of the API: Asynchronous fire-and-forget DB reset in server.js (without awaiting UPDATE completion) is an implementation-level concurrency pattern not visible in api_specification.md."
+    },
+    {
+      "id": "TC-FR02-044",
+      "category": "Security",
+      "title": "JWT issued by /api/login resists signature tampering and alg=none downgrade on protected endpoints",
+      "method": "GET",
+      "endpoint": "/api/users/me",
+      "body": null,
+      "expected_status": 403,
+      "expected_behavior": "Modifying JWT payload/alg to none or altering signature causes immediate 403 Forbidden on protected APIs (SEC-02)",
+      "why_ai_missed": "Model Limitations: Spec-driven generation focuses on checking token presence in /api/login output rather than actively mutating the issued JWT against downstream signature verification."
+    }
+  ]
+}
