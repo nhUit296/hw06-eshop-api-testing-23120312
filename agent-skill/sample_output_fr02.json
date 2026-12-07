@@ -1,0 +1,259 @@
+{
+  "generator": "eshop-api-testgen v1.0",
+  "student_id": "23120312",
+  "target": "POST /api/login",
+  "counts": {
+    "domain_partition": 13,
+    "state_transition": 6,
+    "security": 3,
+    "schema_validation": 5,
+    "total": 27
+  },
+  "pre_request_header": {
+    "X-Student-Id": "23120312"
+  },
+  "test_cases": [
+    {
+      "id": "GEN-DP-001",
+      "pillar": "Domain Partition",
+      "title": "Valid baseline request for POST /api/login",
+      "body": {
+        "email": "test@eshop.com",
+        "password": "Test1234!"
+      },
+      "expected_status": 200,
+      "audit_flag": "NEEDS_REVIEW_CREDENTIALS"
+    },
+    {
+      "id": "GEN-DP-002",
+      "pillar": "Domain Partition",
+      "title": "email: uppercase normalization check",
+      "body": {
+        "email": "TEST@ESHOP.COM",
+        "password": "Test1234!"
+      },
+      "expected_status": 200,
+      "audit_flag": "CHECK_RFC5321_CASE"
+    },
+    {
+      "id": "GEN-DP-003",
+      "pillar": "Domain Partition",
+      "title": "email: empty string",
+      "body": {
+        "email": "",
+        "password": "Test1234!"
+      },
+      "expected_status": 400,
+      "audit_flag": "VALID"
+    },
+    {
+      "id": "GEN-DP-004",
+      "pillar": "Domain Partition",
+      "title": "email: whitespace only",
+      "body": {
+        "email": "   ",
+        "password": "Test1234!"
+      },
+      "expected_status": 400,
+      "audit_flag": "VALID"
+    },
+    {
+      "id": "GEN-DP-005",
+      "pillar": "Domain Partition",
+      "title": "email: overly long boundary (>255)",
+      "body": {
+        "email": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "password": "Test1234!"
+      },
+      "expected_status": 400,
+      "audit_flag": "VALID"
+    },
+    {
+      "id": "GEN-DP-006",
+      "pillar": "Domain Partition",
+      "title": "email: missing @ format",
+      "body": {
+        "email": "invalidemail.com",
+        "password": "Test1234!"
+      },
+      "expected_status": 400,
+      "audit_flag": "VALID"
+    },
+    {
+      "id": "GEN-DP-007",
+      "pillar": "Domain Partition",
+      "title": "email: missing TLD format",
+      "body": {
+        "email": "user@domain",
+        "password": "Test1234!"
+      },
+      "expected_status": 400,
+      "audit_flag": "VALID"
+    },
+    {
+      "id": "GEN-DP-008",
+      "pillar": "Domain Partition",
+      "title": "Missing required parameter 'email'",
+      "body": {
+        "password": "Test1234!"
+      },
+      "expected_status": 400,
+      "audit_flag": "VALID"
+    },
+    {
+      "id": "GEN-DP-009",
+      "pillar": "Domain Partition",
+      "title": "password: empty string",
+      "body": {
+        "email": "test@eshop.com",
+        "password": ""
+      },
+      "expected_status": 400,
+      "audit_flag": "VALID"
+    },
+    {
+      "id": "GEN-DP-010",
+      "pillar": "Domain Partition",
+      "title": "password: whitespace only",
+      "body": {
+        "email": "test@eshop.com",
+        "password": "   "
+      },
+      "expected_status": 400,
+      "audit_flag": "VALID"
+    },
+    {
+      "id": "GEN-DP-011",
+      "pillar": "Domain Partition",
+      "title": "password: overly long boundary (>255)",
+      "body": {
+        "email": "test@eshop.com",
+        "password": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "expected_status": 400,
+      "audit_flag": "VALID"
+    },
+    {
+      "id": "GEN-DP-012",
+      "pillar": "Domain Partition",
+      "title": "Missing required parameter 'password'",
+      "body": {
+        "email": "test@eshop.com"
+      },
+      "expected_status": 400,
+      "audit_flag": "VALID"
+    },
+    {
+      "id": "GEN-DP-013",
+      "pillar": "Domain Partition",
+      "title": "Empty JSON body {}",
+      "body": {},
+      "expected_status": 400,
+      "audit_flag": "VALID"
+    },
+    {
+      "id": "GEN-ST-001",
+      "pillar": "State Transition",
+      "title": "Active -> Attempt 1 Fail",
+      "expected_behavior": "Increment login_attempts by +1; remains unlocked (401)",
+      "expected_status": 401,
+      "audit_flag": "VALID"
+    },
+    {
+      "id": "GEN-ST-002",
+      "pillar": "State Transition",
+      "title": "Attempt 1 -> Attempt 2 Fail",
+      "expected_behavior": "Increment login_attempts to 2 (<3); remains unlocked (401)",
+      "expected_status": 401,
+      "audit_flag": "VALID"
+    },
+    {
+      "id": "GEN-ST-003",
+      "pillar": "State Transition",
+      "title": "Attempt 2 -> Attempt 3 Fail -> Locked",
+      "expected_behavior": "3rd consecutive failure reaches threshold 3 -> locks 30s",
+      "expected_status": 401,
+      "audit_flag": "VALID"
+    },
+    {
+      "id": "GEN-ST-004",
+      "pillar": "State Transition",
+      "title": "Attempt 2 -> Attempt 3 Valid",
+      "expected_behavior": "Valid login before 3rd failure succeeds 200 and resets counter to 0",
+      "expected_status": 200,
+      "audit_flag": "VALID"
+    },
+    {
+      "id": "GEN-ST-005",
+      "pillar": "State Transition",
+      "title": "Locked -> Valid Credentials",
+      "expected_behavior": "Account locked rejects valid password with 403",
+      "expected_status": 403,
+      "audit_flag": "VALID"
+    },
+    {
+      "id": "GEN-ST-006",
+      "pillar": "State Transition",
+      "title": "Locked -> Expired Window (~30s)",
+      "expected_behavior": "Verify locked_until - now <= 35000 ms per SRS FR-02",
+      "expected_status": 200,
+      "audit_flag": "VALID"
+    },
+    {
+      "id": "GEN-SEC-001",
+      "pillar": "Security",
+      "title": "SEC-01: Sensitive credential non-disclosure",
+      "expected_behavior": "Assert password is absent from response payload",
+      "audit_flag": "NEEDS_HUMAN_CONCRETE_ASSERTION"
+    },
+    {
+      "id": "GEN-SEC-002",
+      "pillar": "Security",
+      "title": "SEC-04: XSS / HTML injection resilience",
+      "expected_behavior": "Inject <script> and <img onerror=...> payloads -> expect 400 or escaped JSON",
+      "audit_flag": "NEEDS_HUMAN_CONCRETE_ASSERTION"
+    },
+    {
+      "id": "GEN-SEC-003",
+      "pillar": "Security",
+      "title": "SEC-05: Parameterized SQL injection defense",
+      "expected_behavior": "Inject ' OR '1'='1 and stacked DROP TABLE payloads -> expect 400/401/404",
+      "audit_flag": "NEEDS_HUMAN_CONCRETE_ASSERTION"
+    },
+    {
+      "id": "GEN-SCH-001",
+      "pillar": "Schema Validation",
+      "title": "Response HTTP 200 matches Ajv JSON Schema (Login successful)",
+      "expected_status": 200,
+      "audit_flag": "CHECK_ADDITIONAL_PROPERTIES"
+    },
+    {
+      "id": "GEN-SCH-002",
+      "pillar": "Schema Validation",
+      "title": "Response HTTP 400 matches Ajv JSON Schema (Invalid request body or malformed email/password)",
+      "expected_status": 400,
+      "audit_flag": "CHECK_ADDITIONAL_PROPERTIES"
+    },
+    {
+      "id": "GEN-SCH-003",
+      "pillar": "Schema Validation",
+      "title": "Response HTTP 401 matches Ajv JSON Schema (Invalid email or password (anti-enumeration generic message))",
+      "expected_status": 401,
+      "audit_flag": "CHECK_ADDITIONAL_PROPERTIES"
+    },
+    {
+      "id": "GEN-SCH-004",
+      "pillar": "Schema Validation",
+      "title": "Response HTTP 403 matches Ajv JSON Schema (Account temporarily locked after >= 3 failed attempts)",
+      "expected_status": 403,
+      "audit_flag": "CHECK_ADDITIONAL_PROPERTIES"
+    },
+    {
+      "id": "GEN-SCH-005",
+      "pillar": "Schema Validation",
+      "title": "Response Content-Type is application/json and latency < 1000 ms",
+      "expected_status": 200,
+      "audit_flag": "VALID"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+flowchart TD
+    A["Input Specs<br/>(api_specification.md + SRS.md)"] --> B["Phase 1: Spec Parser &<br/>Audited OpenAPI 3.0 Model"]
+    B --> C1["Stage 1: Domain Partition<br/>& BVA Generator"]
+    B --> C2["Stage 2: State Machine<br/>Transition Extractor"]
+    B --> C3["Stage 3: Security Vector<br/>Injector (SEC-01..SEC-07)"]
+    B --> C4["Stage 4: Ajv JSON Schema<br/>Contract Builder"]
+
+    C1 --> D["Raw AI Test Suite<br/>(>= 35 cases / API)"]
+    C2 --> D
+    C3 --> D
+    C4 --> D
+
+    D --> E{"Phase 3: Human Audit Gate<br/>(VALID / INVALID / INCOMPLETE)"}
+    E -->|Fix Invalid / Incomplete| F["Corrected Test Suite"]
+    E -->|Valid| F
+    G["Human Extension (>= 5 cases)<br/>Cross-endpoint & Edge Bugs"] --> F
+
+    F --> H["Phase 4: Postman Compiler<br/>+ Pre-request X-Student-Id: 23120312"]
+    H --> I["Newman CLI + HTML Runner<br/>(http://127.0.0.1:3000)"]
+    I --> J["Pass / Fail Matrix +<br/>GitHub Issues & CI/CD Gate"]

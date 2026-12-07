@@ -1,0 +1,56 @@
+<mxfile host="app.diagrams.net" modified="2026-12-07T11:02:00.000Z" agent="Draw.io" version="24.7.17">
+  <diagram id="eshop-testgen" name="AI API Test Generator Architecture">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="n1" value="Input Specifications&#xa;(api_specification.md + SRS.md)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="430" y="30" width="300" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="n2" value="Phase 1: Spec Parser &amp; Audited OpenAPI 3.0 Model&#xa;(Extract Endpoints, Parameters, SEC-01..07, State Rules)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="380" y="120" width="400" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="n3" value="Stage 1: Domain&#xa;Partition &amp; BVA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="120" y="230" width="190" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="n4" value="Stage 2: State Machine&#xa;Transition Extractor" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="350" y="230" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="n5" value="Stage 3: Security Vector&#xa;Injector (SEC-01..07)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="590" y="230" width="210" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="n6" value="Stage 4: Ajv JSON Schema&#xa;Contract Builder" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="840" y="230" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="n7" value="Raw AI Test Suite (&gt;= 35 Test Cases / API)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="380" y="330" width="400" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="n8" value="Phase 3: Human Audit Gate&#xa;Classify VALID / INVALID / INCOMPLETE &amp; Fix" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="395" y="415" width="370" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="n9" value="Human Extension (&gt;= 5 Cases / API)&#xa;Cross-Endpoint &amp; Edge Security Cases" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="80" y="430" width="250" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="n10" value="Phase 4: Postman Suite Compiler&#xa;Injects X-Student-Id: 23120312 + Ajv + CSV Data" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="370" y="540" width="420" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="n11" value="Newman CLI + HTML Report Runner (http://127.0.0.1:3000)&#xa;Outputs Pass/Fail Matrix, GitHub Issues &amp; CI/CD Gate" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="350" y="635" width="460" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" source="n1" target="n2" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" edge="1" source="n2" target="n3" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" edge="1" source="n2" target="n4" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e4" edge="1" source="n2" target="n5" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e5" edge="1" source="n2" target="n6" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e6" edge="1" source="n3" target="n7" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e7" edge="1" source="n4" target="n7" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e8" edge="1" source="n5" target="n7" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e9" edge="1" source="n6" target="n7" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e10" edge="1" source="n7" target="n8" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e11" edge="1" source="n8" target="n10" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e12" edge="1" source="n9" target="n10" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e13" edge="1" source="n10" target="n11" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
