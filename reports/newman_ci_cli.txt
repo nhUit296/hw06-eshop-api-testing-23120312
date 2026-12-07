@@ -1,0 +1,224 @@
+(node:33432) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+EShop CI/CD Regression Suite (23120312)
+
+→ [TC-FR02-001] Valid user credentials login
+  ┌
+  │ '[Pre-Request] X-Student-Id: 23120312 | POST {{baseUrl
+  │ }}/api/login'
+  └
+  POST http://127.0.0.1:3000/api/login [200 OK, 635B, 19ms]
+  √  [TC-FR02-001] Valid user login returns 200, JWT token, and role=user
+
+→ [TC-FR02-002] Valid admin credentials login
+  ┌
+  │ '[Pre-Request] X-Student-Id: 23120312 | POST {{baseUrl
+  │ }}/api/login'
+  └
+  POST http://127.0.0.1:3000/api/login [200 OK, 640B, 4ms]
+  √  [TC-FR02-002] Valid admin login returns 200, JWT token, and role=admin
+
+→ [TC-FR02-004] Unregistered email with valid password format
+  ┌
+  │ '[Pre-Request] X-Student-Id: 23120312 | POST {{baseUrl
+  │ }}/api/login'
+  └
+  POST http://127.0.0.1:3000/api/login [401 Unauthorized, 314B, 3ms]
+  √  [TC-FR02-004] Unregistered email rejected with 401
+
+→ [TC-FR02-023] SQL injection OR 1=1 in email (SEC-05)
+  ┌
+  │ '[Pre-Request] X-Student-Id: 23120312 | POST {{baseUrl
+  │ }}/api/login'
+  └
+  POST http://127.0.0.1:3000/api/login [401 Unauthorized, 314B, 2ms]
+  √  [TC-FR02-023] SQL injection OR 1=1 in email (SEC-05) rejected safely without auth bypass
+
+→ [TC-FR02-028] Generic error message prevents user enumeration
+  ┌
+  │ '[Pre-Request] X-Student-Id: 23120312 | POST {{baseUrl
+  │ }}/api/login'
+  └
+  POST http://127.0.0.1:3000/api/login [401 Unauthorized, 314B, 4ms]
+  √  [TC-FR02-028] Non-existent user returns generic 401 Invalid email or password
+
+→ [TC-FR02-029] JWT payload contains valid id and role claims (SEC-02/SEC-03)
+  ┌
+  │ '[Pre-Request] X-Student-Id: 23120312 | POST {{baseUrl
+  │ }}/api/login'
+  └
+  POST http://127.0.0.1:3000/api/login [200 OK, 635B, 3ms]
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  √  [TC-FR02-029] JWT has 3 segments and payload id/role match user
+
+→ [TC-FR02-033] 200 OK login success matches Ajv JSON Schema
+  ┌
+  │ '[Pre-Request] X-Student-Id: 23120312 | POST {{baseUrl
+  │ }}/api/login'
+  └
+  POST http://127.0.0.1:3000/api/login [200 OK, 635B, 2ms]
+  √  [TC-FR02-033] 200 OK login response matches JSON Schema
+
+→ [TC-FR08-001] Valid checkout with single cart item
+  ┌
+  │ '[Pre-Request] X-Student-Id: 23120312 | POST {{baseUrl
+  │ }}/api/checkout'
+  └
+  POST http://127.0.0.1:3000/api/register [200 OK, 316B, 5ms]
+  POST http://127.0.0.1:3000/api/login [200 OK, 666B, 3ms]
+  POST http://127.0.0.1:3000/api/cart [200 OK, 294B, 3ms]
+  POST http://127.0.0.1:3000/api/checkout [200 OK, 312B, 6ms]
+  √  [TC-FR08-001] Valid single-item checkout succeeds 200 and returns orderId
+
+→ [TC-FR08-002] Valid checkout with multiple cart items
+  ┌
+  │ '[Pre-Request] X-Student-Id: 23120312 | POST {{baseUrl
+  │ }}/api/checkout'
+  └
+  POST http://127.0.0.1:3000/api/register [200 OK, 316B, 4ms]
+  POST http://127.0.0.1:3000/api/login [200 OK, 666B, 2ms]
+  POST http://127.0.0.1:3000/api/cart [200 OK, 294B, 2ms]
+  POST http://127.0.0.1:3000/api/cart [200 OK, 294B, 2ms]
+  POST http://127.0.0.1:3000/api/checkout [200 OK, 312B, 5ms]
+  GET http://127.0.0.1:3000/api/orders/2 [200 OK, 415B, 10ms]
+  √  [TC-FR08-002] Multi-item checkout succeeds 200 with order total 36,000,000
+
+→ [TC-FR08-017] Created order initializes in pending state (FR-10)
+  ┌
+  │ '[Pre-Request] X-Student-Id: 23120312 | POST {{baseUrl
+  │ }}/api/checkout'
+  └
+  POST http://127.0.0.1:3000/api/register [200 OK, 316B, 11ms]
+  POST http://127.0.0.1:3000/api/login [200 OK, 666B, 3ms]
+  POST http://127.0.0.1:3000/api/cart [200 OK, 294B, 3ms]
+  POST http://127.0.0.1:3000/api/checkout [200 OK, 312B, 6ms]
+  GET http://127.0.0.1:3000/api/orders/3 [200 OK, 406B, 2ms]
+  √  [TC-FR08-017] Created order starts in status=pending
+
+→ [TC-FR08-019] Created order appears in GET /api/orders/my-orders
+  ┌
+  │ '[Pre-Request] X-Student-Id: 23120312 | POST {{baseUrl
+  │ }}/api/checkout'
+  └
+  POST http://127.0.0.1:3000/api/register [200 OK, 316B, 5ms]
+  POST http://127.0.0.1:3000/api/login [200 OK, 666B, 3ms]
+  POST http://127.0.0.1:3000/api/cart [200 OK, 294B, 2ms]
+  POST http://127.0.0.1:3000/api/checkout [200 OK, 312B, 5ms]
+  GET http://127.0.0.1:3000/api/orders/my-orders [200 OK, 407B, 2ms]
+  √  [TC-FR08-019] New orderId appears in GET /api/orders/my-orders
+
+→ [TC-FR08-023] Checkout without Authorization header rejected (SEC-02)
+  ┌
+  │ '[Pre-Request] X-Student-Id: 23120312 | POST {{baseUrl
+  │ }}/api/checkout'
+  └
+  POST http://127.0.0.1:3000/api/checkout [401 Unauthorized, 301B, 1ms]
+  √  [TC-FR08-023] Unauthenticated checkout returns 401
+
+→ [TC-FR08-024] Checkout with invalid JWT token rejected (SEC-02)
+  ┌
+  │ '[Pre-Request] X-Student-Id: 23120312 | POST {{baseUrl
+  │ }}/api/checkout'
+  └
+  POST http://127.0.0.1:3000/api/checkout [403 Forbidden, 295B, 1ms]
+  √  [TC-FR08-024] Invalid JWT on checkout returns 403
+
+→ [TC-FR08-033] 200 OK checkout response matches JSON Schema
+  ┌
+  │ '[Pre-Request] X-Student-Id: 23120312 | POST {{baseUrl
+  │ }}/api/checkout'
+  └
+  POST http://127.0.0.1:3000/api/register [200 OK, 316B, 4ms]
+  POST http://127.0.0.1:3000/api/login [200 OK, 666B, 3ms]
+  POST http://127.0.0.1:3000/api/cart [200 OK, 294B, 2ms]
+  POST http://127.0.0.1:3000/api/checkout [200 OK, 312B, 5ms]
+  √  [TC-FR08-033] Checkout 200 OK response matches { message, orderId } schema
+
+→ [TC-FR19-001] Admin retrieves full user list
+  ┌
+  │ '[Pre-Request] X-Student-Id: 23120312 | GET {{baseUrl}
+  │ }/api/admin/users'
+  └
+  GET http://127.0.0.1:3000/api/admin/users [200 OK, 1.32kB, 2ms]
+  √  [TC-FR19-001] Admin GET /api/admin/users returns 200 non-empty array with seeded users
+
+→ [TC-FR19-002] Admin deletes valid existing user by numeric ID
+  ┌
+  │ '[Pre-Request] X-Student-Id: 23120312 | DELETE {{baseU
+  │ rl}}/api/admin/users/{{tempUserId}}'
+  └
+  POST http://127.0.0.1:3000/api/register [200 OK, 316B, 5ms]
+  POST http://127.0.0.1:3000/api/login [200 OK, 662B, 3ms]
+  DELETE http://127.0.0.1:3000/api/admin/users/8 [200 OK, 293B, 5ms]
+  √  [TC-FR19-002] Admin deletes existing user cleanly with 200
+
+→ [TC-FR19-013] Deleted user removed from GET /api/admin/users listing
+  ┌
+  │ '[Pre-Request] X-Student-Id: 23120312 | GET {{baseUrl}
+  │ }/api/admin/users'
+  └
+  POST http://127.0.0.1:3000/api/register [200 OK, 316B, 5ms]
+  DELETE http://127.0.0.1:3000/api/admin/users/9 [200 OK, 293B, 6ms]
+  GET http://127.0.0.1:3000/api/admin/users [200 OK, 1.32kB, 2ms]
+  √  [TC-FR19-013] Deleted user no longer appears in GET /api/admin/users
+
+→ [TC-FR19-014] Deleted user can no longer authenticate via POST /api/login
+  ┌
+  │ '[Pre-Request] X-Student-Id: 23120312 | POST {{baseUrl
+  │ }}/api/login'
+  └
+  POST http://127.0.0.1:3000/api/register [200 OK, 317B, 5ms]
+  DELETE http://127.0.0.1:3000/api/admin/users/10 [200 OK, 293B, 5ms]
+  POST http://127.0.0.1:3000/api/login [401 Unauthorized, 314B, 3ms]
+  √  [TC-FR19-014] Deleted user login fails with 401
+
+→ [TC-FR19-021] GET /api/admin/users without token rejected (SEC-02)
+  ┌
+  │ '[Pre-Request] X-Student-Id: 23120312 | GET {{baseUrl}
+  │ }/api/admin/users'
+  └
+  GET http://127.0.0.1:3000/api/admin/users [401 Unauthorized, 301B, 3ms]
+  √  [TC-FR19-021] Unauthenticated GET /api/admin/users returns 401
+
+→ [TC-FR19-027] GET /api/admin/users never exposes password field (FR-19/SEC-01)
+  ┌
+  │ '[Pre-Request] X-Student-Id: 23120312 | GET {{baseUrl}
+  │ }/api/admin/users'
+  └
+  GET http://127.0.0.1:3000/api/admin/users [200 OK, 1.32kB, 2ms]
+  √  [TC-FR19-027] No user object contains password field
+
+→ [TC-FR19-034] DELETE /api/admin/users/:id 200 OK matches Message Schema
+  ┌
+  │ '[Pre-Request] X-Student-Id: 23120312 | DELETE {{baseU
+  │ rl}}/api/admin/users/{{tempUserId}}'
+  └
+  POST http://127.0.0.1:3000/api/register [200 OK, 317B, 8ms]
+  POST http://127.0.0.1:3000/api/login [200 OK, 665B, 3ms]
+  DELETE http://127.0.0.1:3000/api/admin/users/11 [200 OK, 293B, 6ms]
+  √  [TC-FR19-034] DELETE 200 OK matches { message: string } schema
+
+┌─────────────────────────┬─────────────────┬─────────────────┐
+│                         │        executed │          failed │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              iterations │               1 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│                requests │              48 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│            test-scripts │              21 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│      prerequest-scripts │              32 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              assertions │              21 │               0 │
+├─────────────────────────┴─────────────────┴─────────────────┤
+│ total run duration: 2.1s                                    │
+├─────────────────────────────────────────────────────────────┤
+│ total data received: 8.98kB (approx)                        │
+├─────────────────────────────────────────────────────────────┤
+│ average response time: 4ms [min: 1ms, max: 19ms, s.d.: 2ms] │
+└─────────────────────────────────────────────────────────────┘

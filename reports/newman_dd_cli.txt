@@ -1,0 +1,95 @@
+(node:30668) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+EShop Data-Driven Partition Runner (23120312)
+
+Iteration 1/7
+
+→ [Data-Driven] {{tc_id}} - {{description}}
+  ┌
+  │ '[Pre-Request] X-Student-Id: 23120312 | POST {{baseUrl
+  │ }}/api/login'
+  └
+  POST http://127.0.0.1:3000/api/login [200 OK, 635B, 18ms]
+  √  [{{tc_id}}] {{description}} returns expected status {{expected_status}}
+
+Iteration 2/7
+
+→ [Data-Driven] {{tc_id}} - {{description}}
+  ┌
+  │ '[Pre-Request] X-Student-Id: 23120312 | POST {{baseUrl
+  │ }}/api/login'
+  └
+  POST http://127.0.0.1:3000/api/login [200 OK, 640B, 3ms]
+  √  [{{tc_id}}] {{description}} returns expected status {{expected_status}}
+
+Iteration 3/7
+
+→ [Data-Driven] {{tc_id}} - {{description}}
+  ┌
+  │ '[Pre-Request] X-Student-Id: 23120312 | POST {{baseUrl
+  │ }}/api/login'
+  └
+  POST http://127.0.0.1:3000/api/login [401 Unauthorized, 314B, 4ms]
+  √  [{{tc_id}}] {{description}} returns expected status {{expected_status}}
+
+Iteration 4/7
+
+→ [Data-Driven] {{tc_id}} - {{description}}
+  ┌
+  │ '[Pre-Request] X-Student-Id: 23120312 | POST {{baseUrl
+  │ }}/api/login'
+  └
+  POST http://127.0.0.1:3000/api/login [401 Unauthorized, 314B, 3ms]
+  √  [{{tc_id}}] {{description}} returns expected status {{expected_status}}
+
+Iteration 5/7
+
+→ [Data-Driven] {{tc_id}} - {{description}}
+  ┌
+  │ '[Pre-Request] X-Student-Id: 23120312 | POST {{baseUrl
+  │ }}/api/login'
+  └
+  POST http://127.0.0.1:3000/api/login [401 Unauthorized, 314B, 2ms]
+  √  [{{tc_id}}] {{description}} returns expected status {{expected_status}}
+
+Iteration 6/7
+
+→ [Data-Driven] {{tc_id}} - {{description}}
+  ┌
+  │ '[Pre-Request] X-Student-Id: 23120312 | POST {{baseUrl
+  │ }}/api/login'
+  └
+  POST http://127.0.0.1:3000/api/login [401 Unauthorized, 314B, 2ms]
+  √  [{{tc_id}}] {{description}} returns expected status {{expected_status}}
+
+Iteration 7/7
+
+→ [Data-Driven] {{tc_id}} - {{description}}
+  ┌
+  │ '[Pre-Request] X-Student-Id: 23120312 | POST {{baseUrl
+  │ }}/api/login'
+  └
+  POST http://127.0.0.1:3000/api/login [401 Unauthorized, 314B, 3ms]
+  √  [{{tc_id}}] {{description}} returns expected status {{expected_status}}
+
+┌─────────────────────────┬─────────────────┬─────────────────┐
+│                         │        executed │          failed │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              iterations │               7 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│                requests │               7 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│            test-scripts │               7 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│      prerequest-scripts │               7 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              assertions │               7 │               0 │
+├─────────────────────────┴─────────────────┴─────────────────┤
+│ total run duration: 649ms                                   │
+├─────────────────────────────────────────────────────────────┤
+│ total data received: 922B (approx)                          │
+├─────────────────────────────────────────────────────────────┤
+│ average response time: 5ms [min: 2ms, max: 18ms, s.d.: 5ms] │
+└─────────────────────────────────────────────────────────────┘
