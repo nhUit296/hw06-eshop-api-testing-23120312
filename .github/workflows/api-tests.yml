@@ -49,9 +49,21 @@ jobs:
             --reporter-htmlextra-export reports/ci_newman_report.html \
             --reporter-htmlextra-title "EShop CI/CD Newman Report (23120312)"
 
-      - name: Upload Newman CI HTML Report
+      - name: Run Full 132-Case Audit Suite (Non-blocking Artifact)
+        run: |
+          node backend/database.js
+          npx newman run postman/EShop_HW06_23120312.postman_collection.json \
+            -e postman/EShop_Local.postman_environment.json \
+            -r cli,htmlextra \
+            --reporter-htmlextra-export reports/ci_full_132_report.html \
+            --reporter-htmlextra-title "EShop Full 132-Case CI Report (23120312)" \
+            --suppress-exit-code
+
+      - name: Upload Newman CI HTML Reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: newman-ci-report-${{ github.run_number }}
-          path: reports/ci_newman_report.html
+          name: newman-ci-reports-${{ github.run_number }}
+          path: |
+            reports/ci_newman_report.html
+            reports/ci_full_132_report.html
