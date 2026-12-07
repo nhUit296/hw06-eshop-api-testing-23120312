@@ -1,0 +1,92 @@
+[
+  {
+    "id": "BUG-01",
+    "title": "[BUG-01][FR-02] Failed login counter increments by +2 instead of +1, locking accounts after 2 attempts",
+    "severity": "Critical",
+    "url": "https://github.com/nhUit296/hw06-eshop-api-testing-23120312/issues/1"
+  },
+  {
+    "id": "BUG-02",
+    "title": "[BUG-02][FR-02] Account lockout duration is 180 seconds instead of SRS-specified 30 seconds",
+    "severity": "High",
+    "url": "https://github.com/nhUit296/hw06-eshop-api-testing-23120312/issues/2"
+  },
+  {
+    "id": "BUG-03",
+    "title": "[BUG-03][FR-02][SEC-01] POST /api/login leaks plaintext password and reset_token in user payload",
+    "severity": "Critical",
+    "url": "https://github.com/nhUit296/hw06-eshop-api-testing-23120312/issues/3"
+  },
+  {
+    "id": "BUG-04",
+    "title": "[BUG-04][FR-02] Missing input validation on POST /api/login causes HTTP 500 stack trace on non-JSON body and lacks 400 checks",
+    "severity": "High",
+    "url": "https://github.com/nhUit296/hw06-eshop-api-testing-23120312/issues/4"
+  },
+  {
+    "id": "BUG-05",
+    "title": "[BUG-05][FR-02][SEC-02] JWT issued by POST /api/login lacks exp expiration claim",
+    "severity": "Medium",
+    "url": "https://github.com/nhUit296/hw06-eshop-api-testing-23120312/issues/5"
+  },
+  {
+    "id": "BUG-06",
+    "title": "[BUG-06][FR-08] POST /api/checkout trusts client-supplied total_amount (allows 1 VND / negative price tampering)",
+    "severity": "Critical",
+    "url": "https://github.com/nhUit296/hw06-eshop-api-testing-23120312/issues/6"
+  },
+  {
+    "id": "BUG-07",
+    "title": "[BUG-07][FR-08] POST /api/checkout does not clear shopping cart after successful checkout",
+    "severity": "High",
+    "url": "https://github.com/nhUit296/hw06-eshop-api-testing-23120312/issues/7"
+  },
+  {
+    "id": "BUG-08",
+    "title": "[BUG-08][FR-08] POST /api/checkout allows placing orders with an empty shopping cart",
+    "severity": "High",
+    "url": "https://github.com/nhUit296/hw06-eshop-api-testing-23120312/issues/8"
+  },
+  {
+    "id": "BUG-09",
+    "title": "[BUG-09][FR-08][SEC-04][SEC-05] POST /api/checkout persists empty/XSS shipping_address and non-numeric strings; 500 crash on non-JSON",
+    "severity": "High",
+    "url": "https://github.com/nhUit296/hw06-eshop-api-testing-23120312/issues/9"
+  },
+  {
+    "id": "BUG-10",
+    "title": "[BUG-10][FR-08][SEC-02] GET /api/orders/:id lacks authentication middleware (Unauthenticated IDOR)",
+    "severity": "High",
+    "url": "https://github.com/nhUit296/hw06-eshop-api-testing-23120312/issues/10"
+  },
+  {
+    "id": "BUG-11",
+    "title": "[BUG-11][FR-19][SEC-03] Broken Access Control: GET & DELETE /api/admin/users allow non-admin users (can delete primary Admin id=1)",
+    "severity": "Critical",
+    "url": "https://github.com/nhUit296/hw06-eshop-api-testing-23120312/issues/11"
+  },
+  {
+    "id": "BUG-12",
+    "title": "[BUG-12][FR-19] DELETE /api/admin/users/:id allows logged-in Admin to delete own account",
+    "severity": "Critical",
+    "url": "https://github.com/nhUit296/hw06-eshop-api-testing-23120312/issues/12"
+  },
+  {
+    "id": "BUG-13",
+    "title": "[BUG-13][FR-19] DELETE /api/admin/users/:id returns 200 OK for non-existent/invalid/SQLi IDs; POST returns HTML 404",
+    "severity": "Medium",
+    "url": "https://github.com/nhUit296/hw06-eshop-api-testing-23120312/issues/13"
+  },
+  {
+    "id": "BUG-14",
+    "title": "[BUG-14][FR-19] GET /api/admin/users omits phone column expected by Web Admin Users table",
+    "severity": "High",
+    "url": "https://github.com/nhUit296/hw06-eshop-api-testing-23120312/issues/14"
+  },
+  {
+    "id": "BUG-15",
+    "title": "[BUG-15][FR-19][FR-08] Deleted user's existing JWT remains valid (Orphaned Session) & leaves dangling null user_name on orders",
+    "severity": "High",
+    "url": "https://github.com/nhUit296/hw06-eshop-api-testing-23120312/issues/15"
+  }
+]
