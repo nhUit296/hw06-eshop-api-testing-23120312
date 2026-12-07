@@ -1,0 +1,7 @@
+Student: Thach Nhu (23120312)
+Public GitHub Repository: https://github.com/nhUit296/hw06-eshop-api-testing-23120312
+GitHub Issues (Bug Reports with Screenshots): https://github.com/nhUit296/hw06-eshop-api-testing-23120312/issues
+GitHub Actions CI/CD Workflows: https://github.com/nhUit296/hw06-eshop-api-testing-23120312/actions
+- Sample Passing Run (#2, Commit c9fa4df): https://github.com/nhUit296/hw06-eshop-api-testing-23120312/actions/runs/47745897420
+- Sample 1-Failing Run (#3, Commit 80e2502): https://github.com/nhUit296/hw06-eshop-api-testing-23120312/actions/runs/47745984708
+Upstream SUT Baseline: https://github.com/ttbhanh/eshop-sut (commit 85af3ba875c88283615e22cb108f13e2fccaf0e9)
